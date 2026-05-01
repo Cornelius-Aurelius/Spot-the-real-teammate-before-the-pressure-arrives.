@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Number 12: Colour Can Lie</title>
+  <style>
+    :root{
+      --bg:#08130d;
+      --panel:#0f2418;
+      --panel2:#14331f;
+      --text:#f4fff7;
+      --muted:#b9d5c1;
+      --gold:#ffd166;
+      --line:rgba(255,255,255,.7);
+      --danger:#ff6b6b;
+      --good:#7cf59b;
+      --warn:#ffd166;
+      --shadow:0 18px 50px rgba(0,0,0,.35);
+      --radius:22px;
+      --pitchW:min(96vw,540px);
+      --player:clamp(58px, 12vw, 78px);
+      --playerSmall:clamp(50px, 10vw, 68px);
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0; min-height:100%; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;}
+    body{overflow-x:hidden;}
+    button,input,select{font:inherit}
+    button{border:0; cursor:pointer; color:inherit}
+    .app{min-height:100dvh; display:flex; flex-direction:column; align-items:center; padding:14px; padding-bottom:max(14px,env(safe-area-inset-bottom));}
+    .shell{width:min(1120px,100%); display:grid; gap:14px;}
+    header{
+      width:100%;
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:12px;
+      align-items:center;
+      padding:14px;
+      border:1px solid rgba(255,255,255,.1);
+      border-radius:var(--radius);
+      background:linear-gradient(135deg,rgba(20,51,31,.98),rgba(8,19,13,.98));
+      box-shadow:var(--shadow);
+    }
+    .brand h1{font-size:clamp(1.35rem,3.5vw,2.55rem); margin:0; letter-spacing:-.04em; line-height:.98;}
+    .brand p{margin:7px 0 0; color:var(--muted); font-size:clamp(.84rem,2vw,1rem);}
+    .pill{display:inline-flex; align-items:center; gap:8px; padding:9px 12px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); color:#e9fff0; white-space:nowrap; font-weight:800;}
+    .screen{display:none}
+    .screen.active{display:block}
+    .card{
+      background:linear-gradient(180deg,rgba(20,51,31,.98),rgba(9,28,16,.98));
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .pad{padding:16px}
+    .hero{
+      display:grid;
+      grid-template-columns:1.1fr .9fr;
+      gap:14px;
+      align-items:stretch;
+    }
+    .intro{padding:20px}
+    .intro h2{font-size:clamp(1.8rem,5vw,3.3rem); line-height:.94; letter-spacing:-.055em; margin:0 0 12px;}
+    .intro p{color:var(--muted); font-size:clamp(1rem,2.2vw,1.18rem); line-height:1.5; margin:0 0 14px;}
+    .bigline{font-weight:1000; color:#fff; font-size:1.05rem;}
+    .miniRules{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:16px}
+    .rule{padding:12px; border-radius:18px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1); color:#eaffee;}
+    .rule strong{display:block; font-size:.95rem; margin-bottom:4px}
+    .rule span{display:block; color:var(--muted); font-size:.86rem; line-height:1.35}
+
+    .setup{padding:16px; display:grid; gap:14px; background:linear-gradient(180deg,#133621,#0d2014)}
+    .setup h3{margin:0; font-size:1.15rem}
+    .sectionTitle{display:flex; justify-content:space-between; align-items:center; gap:10px; color:#eaffee; font-weight:1000; margin-bottom:8px;}
+    .positionGrid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
+    .posBtn,.clashBtn,.modeBtn,.primary,.secondary,.smallBtn{
+      border-radius:16px;
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.13);
+      padding:12px 10px;
+      font-weight:900;
+      transition:transform .12s ease, background .12s ease, border-color .12s ease;
+      min-height:46px;
+      touch-action:manipulation;
+    }
+    .posBtn:hover,.clashBtn:hover,.modeBtn:hover,.primary:hover,.secondary:hover,.smallBtn:hover{transform:translateY(-1px)}
+    .posBtn.active,.clashBtn.active,.modeBtn.active{background:rgba(255,209,102,.18); border-color:rgba(255,209,102,.75); color:#fff}
+    .clashGrid,.modeGrid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+    .primary{
+      width:100%;
+      min-height:56px;
+      background:linear-gradient(135deg,#ffd166,#ff9f1c);
+      color:#1d1403;
+      border-color:rgba(255,255,255,.25);
+      font-size:1.05rem;
+      box-shadow:0 12px 26px rgba(255,159,28,.2);
+    }
+    .secondary{background:rgba(255,255,255,.09);}
+    .smallBtn{padding:9px 11px; min-height:38px; border-radius:999px; font-size:.9rem}
+    .tiny{font-size:.8rem; color:var(--muted);}
+    .statusBar{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:10px}
+    .stat{background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1); border-radius:16px; padding:10px;}
+    .stat b{display:block; font-size:1.08rem}
+    .stat span{display:block; color:var(--muted); font-size:.78rem; margin-top:2px}
+    .gameLayout{display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:14px; align-items:start}
+    .coachPanel{display:grid; gap:10px; position:sticky; top:10px}
+    .promptCard{padding:13px; border-radius:20px; background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.05)); border:1px solid rgba(255,255,255,.12);}
+    .promptCard h2{margin:0 0 8px; font-size:1.15rem; line-height:1.15;}
+    .promptCard p{margin:0; color:var(--muted); line-height:1.35; font-size:.94rem}
+    .target{
+      display:grid;
+      gap:8px;
+      background:rgba(255,209,102,.12);
+      border:1px solid rgba(255,209,102,.38);
+    }
+    .cueRow{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+    .cue{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:7px 9px; border-radius:999px;
+      background:rgba(255,255,255,.09);
+      border:1px solid rgba(255,255,255,.12);
+      font-size:.84rem;
+      font-weight:900;
+    }
+    .pressure{height:12px; border-radius:999px; background:rgba(255,255,255,.1); overflow:hidden; border:1px solid rgba(255,255,255,.12)}
+    .pressure>i{display:block; height:100%; width:100%; background:linear-gradient(90deg,#7cf59b,#ffd166,#ff6b6b); border-radius:999px; transform-origin:left center;}
+    .pitchWrap{display:grid; justify-content:center;}
+    .pitch{
+      position:relative;
+      width:var(--pitchW);
+      aspect-ratio:9/14;
+      max-height:calc(100dvh - 190px);
+      min-height:560px;
+      border-radius:26px;
+      overflow:hidden;
+      background:
+        linear-gradient(90deg,rgba(255,255,255,.055) 50%,rgba(255,255,255,.025) 50%) 0 0/25% 100%,
+        repeating-linear-gradient(0deg,#176934 0 8.33%,#12602e 8.33% 16.66%);
+      border:5px solid rgba(245,255,247,.82);
+      box-shadow:0 26px 70px rgba(0,0,0,.42);
+      user-select:none;
+      touch-action:manipulation;
+    }
+    .pitch:before{
+      content:"";
+      position:absolute; inset:12px;
+      border:2px solid rgba(255,255,255,.72);
+      border-radius:18px;
+      pointer-events:none;
+    }
+    .halfLine{position:absolute; left:12px; right:12px; top:50%; height:2px; background:rgba(255,255,255,.72)}
+    .circle{position:absolute; width:26%; aspect-ratio:1; border:2px solid rgba(255,255,255,.68); border-radius:50%; left:50%; top:50%; transform:translate(-50%,-50%)}
+    .spot{position:absolute; width:7px; aspect-ratio:1; border-radius:50%; background:rgba(255,255,255,.78); left:50%; top:50%; transform:translate(-50%,-50%)}
+    .box{position:absolute; left:24%; width:52%; height:15%; border:2px solid rgba(255,255,255,.68); pointer-events:none}
+    .box.top{top:12px; border-top:0}
+    .box.bottom{bottom:12px; border-bottom:0}
+    .six{position:absolute; left:36%; width:28%; height:7%; border:2px solid rgba(255,255,255,.62); pointer-events:none}
+    .six.top{top:12px; border-top:0}
+    .six.bottom{bottom:12px; border-bottom:0}
+    .goal{position:absolute; left:39%; width:22%; height:10px; background:#f4fff7; border-radius:0 0 12px 12px}
+    .goal.top{top:0}
+    .goal.bottom{bottom:0; border-radius:12px 12px 0 0}
+    .lane{
+      position:absolute;
+      height:3px;
+      background:rgba(255,255,255,.22);
+      transform-origin:left center;
+      border-radius:999px;
+      pointer-events:none;
+      z-index:2;
+    }
+    .lane.targetLane{background:rgba(255,209,102,.72); box-shadow:0 0 18px rgba(255,209,102,.35);}
+    .ball{
+      position:absolute;
+      width:18px; aspect-ratio:1; border-radius:50%;
+      background:
+        radial-gradient(circle at 35% 35%,#fff 0 18%,#111 19% 24%,#fff 25% 46%,#111 47% 53%,#fff 54%);
+      border:1px solid #111;
+      transform:translate(-50%,-50%);
+      z-index:12;
+      box-shadow:0 5px 12px rgba(0,0,0,.34);
+      pointer-events:none;
+    }
+
+    .player{
+      position:absolute;
+      width:var(--playerSmall);
+      min-height:88px;
+      transform:translate(-50%,-50%);
+      display:grid;
+      justify-items:center;
+      align-content:start;
+      gap:0;
+      z-index:10;
+      border-radius:20px;
+      padding:2px;
+      outline:0;
+      background:rgba(0,0,0,.07);
+    }
+    .player.option{cursor:pointer}
+    .player.option:focus-visible{box-shadow:0 0 0 4px #fff,0 0 0 8px #ffd166}
+    .player.option:hover .body{transform:translateY(-3px) scale(1.04)}
+    .player.main{width:var(--player); z-index:13; pointer-events:none}
+    .head{
+      position:relative;
+      width:28px; height:24px;
+      border-radius:50% 50% 46% 46%;
+      background:#8d5b37;
+      border:2px solid rgba(0,0,0,.25);
+      z-index:4;
+      margin-bottom:-4px;
+    }
+    .hair-short:before{content:""; position:absolute; left:2px; right:2px; top:-4px; height:9px; border-radius:12px 12px 3px 3px; background:#15110c}
+    .hair-curly:before{content:"●●●"; position:absolute; top:-11px; left:0; right:0; font-size:11px; letter-spacing:-3px; color:#17110b}
+    .hair-band:before{content:""; position:absolute; left:-2px; right:-2px; top:7px; height:4px; background:#f4fff7; border-radius:5px}
+    .hair-top:before{content:""; position:absolute; left:9px; top:-10px; width:11px; height:11px; background:#15110c; border-radius:50%}
+    .hair-shaved:before{content:""; position:absolute; left:3px; right:3px; top:-1px; height:5px; border-radius:10px 10px 2px 2px; background:rgba(20,15,10,.45)}
+    .body{
+      width:44px; height:48px;
+      border-radius:13px 13px 16px 16px;
+      display:grid;
+      place-items:center;
+      position:relative;
+      color:#fff;
+      background:var(--kit);
+      border:3px solid var(--trim);
+      box-shadow:0 9px 17px rgba(0,0,0,.32);
+      transition:transform .12s ease;
+    }
+    .main .body{width:50px; height:54px}
+    .body:before,.body:after{
+      content:""; position:absolute; top:7px; width:11px; height:28px; border-radius:8px; background:var(--kit); border:2px solid var(--trim);
+    }
+    .body:before{left:-11px; transform:rotate(13deg)}
+    .body:after{right:-11px; transform:rotate(-13deg)}
+    .longSleeves .body:before,.longSleeves .body:after{height:37px; top:6px}
+    .oneSleeve .body:after{height:38px; top:5px}
+    .number{font-weight:1000; font-size:1.05rem; text-shadow:0 2px 3px rgba(0,0,0,.55);}
+    .main .number{font-size:1.18rem}
+    .crest{
+      position:absolute; right:5px; top:5px; width:9px; height:9px; background:#fff; border-radius:50%;
+      box-shadow:0 0 0 1px rgba(0,0,0,.25);
+    }
+    .opponent .crest{border-radius:2px; transform:rotate(45deg)}
+    .stripe .body{background:repeating-linear-gradient(90deg,var(--kit) 0 10px,var(--kit2) 10px 20px)}
+    .halves .body{background:linear-gradient(90deg,var(--kit) 0 50%,var(--kit2) 50% 100%)}
+    .diagonal .body{background:linear-gradient(135deg,var(--kit) 0 45%,var(--kit2) 46% 58%,var(--kit) 59%)}
+    .legs{display:flex; gap:7px; margin-top:-1px;}
+    .leg{width:8px; height:18px; border-radius:0 0 8px 8px; background:var(--sock); border:1px solid rgba(0,0,0,.25)}
+    .boots{display:flex; gap:5px; margin-top:-2px;}
+    .boot{width:16px; height:8px; border-radius:50% 50% 7px 7px; background:var(--boot); border:1px solid rgba(0,0,0,.35); position:relative}
+    .bootStripes .boot:after{content:""; position:absolute; inset:2px 3px; background:repeating-linear-gradient(90deg,rgba(0,0,0,.7) 0 2px,rgba(255,255,255,.9) 2px 4px); border-radius:3px}
+    .bootDots .boot:after{content:"••"; position:absolute; left:2px; top:-3px; letter-spacing:-1px; font-size:9px; color:#111}
+    .bootWhite .boot{background:#f2f2f2}
+    .bootDark .boot{background:#141414}
+    .bootSplit .boot{background:linear-gradient(90deg,#f2f2f2 0 50%,#141414 50%)}
+    .voice{
+      position:absolute;
+      top:-25px; left:50%;
+      transform:translateX(-50%);
+      white-space:nowrap;
+      padding:4px 7px;
+      border-radius:999px;
+      background:#fff;
+      color:#102014;
+      font-size:.68rem;
+      font-weight:1000;
+      box-shadow:0 6px 12px rgba(0,0,0,.22);
+      border:1px solid rgba(0,0,0,.12);
+    }
+    .opponent .voice{display:none}
+    .tag{
+      margin-top:3px;
+      padding:3px 7px;
+      border-radius:999px;
+      background:rgba(0,0,0,.38);
+      color:#fff;
+      font-weight:1000;
+      font-size:.68rem;
+      border:1px solid rgba(255,255,255,.18);
+      text-shadow:0 1px 2px rgba(0,0,0,.3);
+    }
+    .player.disabled{pointer-events:none}
+    .player.correct .body{box-shadow:0 0 0 5px rgba(124,245,155,.95),0 0 30px rgba(124,245,155,.65)}
+    .player.wrong .body{box-shadow:0 0 0 5px rgba(255,107,107,.95),0 0 30px rgba(255,107,107,.65)}
+    .player.safe .body{box-shadow:0 0 0 5px rgba(255,209,102,.95),0 0 30px rgba(255,209,102,.45)}
+    .result{
+      display:none;
+      padding:13px;
+      border-radius:20px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.07);
+    }
+    .result.show{display:block}
+    .result.good{border-color:rgba(124,245,155,.45); background:rgba(124,245,155,.11)}
+    .result.bad{border-color:rgba(255,107,107,.45); background:rgba(255,107,107,.11)}
+    .result.warn{border-color:rgba(255,209,102,.45); background:rgba(255,209,102,.11)}
+    .result h3{margin:0 0 6px}
+    .result p{margin:0; color:#e9fff0; line-height:1.35}
+    .actions{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+    .endGrid{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+    .grade{
+      display:grid; place-items:center; text-align:center;
+      min-height:260px;
+      background:radial-gradient(circle at center,rgba(255,209,102,.22),rgba(255,255,255,.05) 55%,rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:24px;
+    }
+    .grade strong{display:block; font-size:clamp(3rem,10vw,6rem); line-height:.9}
+    .grade span{color:var(--muted); font-weight:900}
+    .feedbackList{display:grid; gap:10px;}
+    .feedbackItem{padding:12px; border-radius:18px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1);}
+    .feedbackItem b{display:block; margin-bottom:4px}
+    .feedbackItem span{color:var(--muted); line-height:1.35; display:block}
+    .legend{display:grid; gap:8px}
+    .legendItem{display:grid; grid-template-columns:auto 1fr; gap:8px; align-items:start; color:var(--muted); font-size:.9rem}
+    .dot{width:14px; height:14px; border-radius:50%; margin-top:3px; background:#fff}
+    .dot.square{border-radius:3px; transform:rotate(45deg)}
+    .srOnly{position:absolute; width:1px; height:1px; margin:-1px; clip:rect(0,0,0,0); overflow:hidden}
+
+    @media (max-width: 900px){
+      .hero,.gameLayout,.endGrid{grid-template-columns:1fr}
+      .coachPanel{position:static; order:-1}
+      .statusBar{grid-template-columns:repeat(2,1fr)}
+      .pitch{min-height:520px; max-height:none}
+      .positionGrid{grid-template-columns:repeat(3,1fr)}
+      header{grid-template-columns:1fr}
+      header .pill{justify-self:start}
+    }
+    @media (max-width: 520px){
+      .app{padding:8px}
+      .intro,.setup,.pad{padding:12px}
+      .miniRules{grid-template-columns:1fr}
+      .clashGrid,.modeGrid{grid-template-columns:1fr}
+      .positionGrid{grid-template-columns:repeat(2,1fr)}
+      .pitch{width:96vw; min-height:560px; border-width:4px; border-radius:20px}
+      .player{--playerSmall:54px; min-height:82px}
+      .voice{font-size:.62rem; top:-22px}
+      .tag{font-size:.62rem}
+      .body{width:40px; height:44px}
+      .body:before,.body:after{width:9px; height:25px}
+      .actions{grid-template-columns:1fr}
+    }
+    @media (max-width: 380px){
+      .pitch{min-height:520px}
+      .player{--playerSmall:50px}
+      .voice{display:none}
+      .positionGrid{grid-template-columns:1fr 1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="shell">
+      <header>
+        <div class="brand">
+          <h1>Number 12: Colour Can Lie</h1>
+          <p>A football passing simulator for colour-blind decision-making. Read the player, not just the shirt.</p>
+        </div>
+        <div class="pill" id="bestPill">Best: 0</div>
+      </header>
+
+      <section id="startScreen" class="screen active">
+        <div class="hero">
+          <div class="card intro">
+            <h2>Pick your position. Find the real teammate. Beat the colour trap.</h2>
+            <p>
+              Number 12 starts in a real match-day area of the pitch. The opposition kit is deliberately similar.
+              Your job is to pass to the correct teammate using cues that do not rely on kit colour alone.
+            </p>
+            <p class="bigline">Use number, position, voice, movement, boots, sleeves and pitch location.</p>
+            <div class="miniRules">
+              <div class="rule"><strong>One problem</strong><span>Similar kits can make the wrong pass look safe.</span></div>
+              <div class="rule"><strong>One skill</strong><span>Learn to confirm teammates with non-colour cues.</span></div>
+              <div class="rule"><strong>One pressure</strong><span>The timer forces fast football decisions.</span></div>
+              <div class="rule"><strong>One player</strong><span>You are Number 12 in any position.</span></div>
+            </div>
+          </div>
+
+          <div class="card setup">
+            <div>
+              <div class="sectionTitle"><span>1. Choose Number 12’s position</span><span class="tiny">11 positions</span></div>
+              <div class="positionGrid" id="positionGrid"></div>
+            </div>
+
+            <div>
+              <div class="sectionTitle"><span>2. Choose the kit confusion</span><span class="tiny">similar colours</span></div>
+              <div class="clashGrid" id="clashGrid"></div>
+            </div>
+
+            <div>
+              <div class="sectionTitle"><span>3. Choose match speed</span><span class="tiny">pressure</span></div>
+              <div class="modeGrid" id="modeGrid"></div>
+            </div>
+
+            <button class="primary" id="startBtn">Start match-day simulator</button>
+            <p class="tiny">GitHub Pages ready: this game runs from one index.html file.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="gameScreen" class="screen">
+        <div class="statusBar">
+          <div class="stat"><b id="roundText">1 / 10</b><span>Round</span></div>
+          <div class="stat"><b id="scoreText">0</b><span>Score</span></div>
+          <div class="stat"><b id="accuracyText">100%</b><span>Accuracy</span></div>
+          <div class="stat"><b id="positionText">LB</b><span>Your position</span></div>
+        </div>
+
+        <div class="gameLayout">
+          <div class="pitchWrap">
+            <div class="pitch card" id="pitch" aria-label="Football pitch">
+              <div class="halfLine"></div>
+              <div class="circle"></div>
+              <div class="spot"></div>
+              <div class="box top"></div>
+              <div class="box bottom"></div>
+              <div class="six top"></div>
+              <div class="six bottom"></div>
+              <div class="goal top"></div>
+              <div class="goal bottom"></div>
+            </div>
+          </div>
+
+          <aside class="coachPanel">
+            <div class="promptCard target">
+              <h2 id="scenarioTitle">Find the teammate</h2>
+              <p id="scenarioText"></p>
+              <div class="cueRow" id="cueRow"></div>
+            </div>
+            <div class="promptCard">
+              <div class="sectionTitle"><span>Pressure timer</span><span id="timeText">6.0s</span></div>
+              <div class="pressure"><i id="pressureFill"></i></div>
+            </div>
+            <div id="resultBox" class="result" aria-live="polite"></div>
+            <div class="promptCard">
+              <h2>Read these cues first</h2>
+              <div class="legend">
+                <div class="legendItem"><i class="dot"></i><span><b>Team crest is round.</b> Opposition crest is diamond-shaped.</span></div>
+                <div class="legendItem"><i class="dot square"></i><span><b>Do not trust similar kit colours.</b> Check number + position + voice.</span></div>
+                <div class="legendItem"><i class="dot" style="background:#ffd166"></i><span><b>The best pass is the target cue.</b> A safe teammate is not always the correct decision.</span></div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="secondary" id="newRoundBtn">Skip round</button>
+              <button class="secondary" id="quitBtn">Quit</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="endScreen" class="screen">
+        <div class="card pad">
+          <div class="endGrid">
+            <div class="grade">
+              <div>
+                <strong id="finalGrade">A</strong>
+                <span id="finalSummary">Great decisions</span>
+              </div>
+            </div>
+            <div>
+              <h2 style="margin-top:0">Match feedback for Number 12</h2>
+              <div class="feedbackList" id="feedbackList"></div>
+              <div class="actions" style="margin-top:14px">
+                <button class="primary" id="playAgainBtn">Play again</button>
+                <button class="secondary" id="changeSetupBtn">Change setup</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const positions = [
+      { id:"GK", name:"Goalkeeper", x:50, y:88 },
+      { id:"RB", name:"Right Back", x:78, y:72 },
+      { id:"RCB", name:"Right Centre Back", x:58, y:76 },
+      { id:"LCB", name:"Left Centre Back", x:42, y:76 },
+      { id:"LB", name:"Left Back", x:22, y:72 },
+      { id:"CDM", name:"Defensive Midfielder", x:50, y:62 },
+      { id:"CM", name:"Centre Midfielder", x:50, y:52 },
+      { id:"CAM", name:"Attacking Midfielder", x:50, y:40 },
+      { id:"RW", name:"Right Wing", x:78, y:35 },
+      { id:"LW", name:"Left Wing", x:22, y:35 },
+      { id:"ST", name:"Striker", x:50, y:23 }
+    ];
+
+    const passMap = {
+      GK:["LCB","RCB","LB","RB","CDM"],
+      RB:["RCB","CDM","CM","RW"],
+      RCB:["GK","RB","LCB","CDM","CM"],
+      LCB:["GK","LB","RCB","CDM","CM"],
+      LB:["LCB","CDM","CM","LW"],
+      CDM:["LCB","RCB","LB","RB","CM","CAM"],
+      CM:["CDM","CAM","LW","RW","ST"],
+      CAM:["CM","LW","RW","ST"],
+      RW:["RB","CM","CAM","ST"],
+      LW:["LB","CM","CAM","ST"],
+      ST:["CAM","LW","RW","CM"]
+    };
+
+    const teamDetails = {
+      GK:{num:1, call:"KEEPER!", hair:"hair-shaved", sleeve:"longSleeves", boots:"bootDark", cue:"long sleeves"},
+      RB:{num:2, call:"LINE!", hair:"hair-short", sleeve:"oneSleeve", boots:"bootStripes", cue:"one long sleeve"},
+      RCB:{num:4, call:"RIGHT!", hair:"hair-shaved", sleeve:"longSleeves", boots:"bootDots", cue:"dotted boots"},
+      LCB:{num:5, call:"LEFT!", hair:"hair-band", sleeve:"longSleeves", boots:"bootWhite", cue:"white headband"},
+      LB:{num:3, call:"BACK!", hair:"hair-curly", sleeve:"oneSleeve", boots:"bootSplit", cue:"curly hair"},
+      CDM:{num:6, call:"HOLD!", hair:"hair-short", sleeve:"longSleeves", boots:"bootWhite", cue:"white boots"},
+      CM:{num:8, call:"TURN!", hair:"hair-top", sleeve:"", boots:"bootStripes", cue:"top knot"},
+      CAM:{num:10, call:"POCKET!", hair:"hair-band", sleeve:"oneSleeve", boots:"bootDots", cue:"headband"},
+      RW:{num:7, call:"SWITCH!", hair:"hair-short", sleeve:"", boots:"bootSplit", cue:"split boots"},
+      LW:{num:11, call:"WIDE!", hair:"hair-curly", sleeve:"", boots:"bootStripes", cue:"striped boots"},
+      ST:{num:9, call:"FEET!", hair:"hair-top", sleeve:"longSleeves", boots:"bootDark", cue:"top knot"}
+    };
+
+    const clashes = {
+      redGreen:{
+        label:"Red vs Green",
+        team:{kit:"#b13a32", kit2:"#7c2720", trim:"#f7e7df", sock:"#5b1b16"},
+        opp:{kit:"#557f48", kit2:"#3e6338", trim:"#e9ffe2", sock:"#314b2b"},
+        tip:"Red and green can look closer under speed, mud and shadows."
+      },
+      bluePurple:{
+        label:"Blue vs Purple",
+        team:{kit:"#3158a8", kit2:"#203d78", trim:"#e9f0ff", sock:"#182d57"},
+        opp:{kit:"#604aa2", kit2:"#49317c", trim:"#f2eaff", sock:"#342458"},
+        tip:"Blue and purple can collapse when distance and movement reduce detail."
+      },
+      lightDark:{
+        label:"Light vs Dark",
+        team:{kit:"#e9e5c4", kit2:"#d4cf9a", trim:"#313131", sock:"#f4f0d2"},
+        opp:{kit:"#42474a", kit2:"#2f3538", trim:"#efefef", sock:"#22282b"},
+        tip:"Light and dark can still confuse when socks, shadows or glare change the picture."
+      }
+    };
+
+    const modes = {
+      calm:{label:"Calm", seconds:8, rounds:8, decoys:2},
+      match:{label:"Match", seconds:6, rounds:10, decoys:3},
+      academy:{label:"Academy", seconds:4.5, rounds:12, decoys:4}
+    };
+
+    const state = {
+      position:"LB",
+      clash:"redGreen",
+      mode:"match",
+      round:0,
+      score:0,
+      correct:0,
+      attempts:0,
+      turnovers:0,
+      safeWrong:0,
+      timeouts:0,
+      totalReaction:0,
+      current:null,
+      timer:null,
+      deadline:0,
+      locked:false
+    };
+
+    function pos(id){ return positions.find(p => p.id === id); }
+    function rand(min,max){ return Math.random()*(max-min)+min; }
+    function clamp(n,min,max){ return Math.max(min,Math.min(max,n)); }
+    function shuffle(arr){ return [...arr].sort(() => Math.random() - 0.5); }
+
+    function setScreen(name){
+      ["startScreen","gameScreen","endScreen"].forEach(id => $(id).classList.toggle("active", id === name));
+    }
+
+    function loadBest(){
+      const best = Number(localStorage.getItem("n12_best_score") || 0);
+      $("bestPill").textContent = "Best: " + best;
+    }
+
+    function renderSetup(){
+      $("positionGrid").innerHTML = positions.map(p => `
+        <button class="posBtn ${state.position===p.id?"active":""}" data-pos="${p.id}">
+          ${p.id}<br><span class="tiny">${p.name}</span>
+        </button>
+      `).join("");
+
+      $("clashGrid").innerHTML = Object.entries(clashes).map(([id,c]) => `
+        <button class="clashBtn ${state.clash===id?"active":""}" data-clash="${id}">
+          ${c.label}<br><span class="tiny">${c.tip.split(" ").slice(0,6).join(" ")}...</span>
+        </button>
+      `).join("");
+
+      $("modeGrid").innerHTML = Object.entries(modes).map(([id,m]) => `
+        <button class="modeBtn ${state.mode===id?"active":""}" data-mode="${id}">
+          ${m.label}<br><span class="tiny">${m.seconds}s decisions</span>
+        </button>
+      `).join("");
+
+      document.querySelectorAll(".posBtn").forEach(btn => btn.onclick = () => { state.position = btn.dataset.pos; renderSetup(); });
+      document.querySelectorAll(".clashBtn").forEach(btn => btn.onclick = () => { state.clash = btn.dataset.clash; renderSetup(); });
+      document.querySelectorAll(".modeBtn").forEach(btn => btn.onclick = () => { state.mode = btn.dataset.mode; renderSetup(); });
+    }
+
+    function resetGame(){
+      Object.assign(state, {
+        round:0, score:0, correct:0, attempts:0, turnovers:0, safeWrong:0, timeouts:0,
+        totalReaction:0, current:null, locked:false
+      });
+      clearInterval(state.timer);
+      state.timer = null;
+    }
+
+    function startGame(){
+      resetGame();
+      setScreen("gameScreen");
+      nextRound();
+    }
+
+    function updateHud(){
+      const m = modes[state.mode];
+      $("roundText").textContent = `${Math.min(state.round,m.rounds)} / ${m.rounds}`;
+      $("scoreText").textContent = state.score;
+      const acc = state.attempts ? Math.round((state.correct/state.attempts)*100) : 100;
+      $("accuracyText").textContent = acc + "%";
+      $("positionText").textContent = state.position;
+    }
+
+    function clearPitch(){
+      const pitch = $("pitch");
+      pitch.querySelectorAll(".player,.ball,.lane").forEach(el => el.remove());
+    }
+
+    function createLane(from,to,target=false){
+      const pitch = $("pitch");
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      const length = Math.sqrt(dx*dx + dy*dy);
+      const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+      const el = document.createElement("div");
+      el.className = "lane" + (target ? " targetLane" : "");
+      el.style.left = from.x + "%";
+      el.style.top = from.y + "%";
+      el.style.width = length + "%";
+      el.style.transform = `rotate(${angle}deg)`;
+      pitch.appendChild(el);
+    }
+
+    function createBall(at){
+      const el = document.createElement("div");
+      el.className = "ball";
+      el.style.left = (at.x + 3) + "%";
+      el.style.top = (at.y + 2) + "%";
+      $("pitch").appendChild(el);
+    }
+
+    function createPlayer(data){
+      const el = document.createElement("button");
+      el.className = `player ${data.isMain?"main":"option"} ${data.isTeam?"team":"opponent"} ${data.shirtPattern || ""} ${data.sleeve || ""} ${data.boots || ""}`;
+      el.style.left = data.x + "%";
+      el.style.top = data.y + "%";
+      el.style.setProperty("--kit", data.kit);
+      el.style.setProperty("--kit2", data.kit2 || data.kit);
+      el.style.setProperty("--trim", data.trim);
+      el.style.setProperty("--sock", data.sock);
+      el.style.setProperty("--boot", data.bootColor || "#111");
+      el.setAttribute("aria-label", data.aria || `${data.isTeam?"Teammate":"Opponent"} number ${data.num} ${data.position}`);
+      if(!data.isMain){
+        el.dataset.choiceId = data.choiceId;
+      } else {
+        el.tabIndex = -1;
+      }
+
+      el.innerHTML = `
+        <span class="voice">${data.call || ""}</span>
+        <span class="head ${data.hair || "hair-short"}"></span>
+        <span class="body"><span class="crest"></span><span class="number">${data.num}</span></span>
+        <span class="legs"><i class="leg"></i><i class="leg"></i></span>
+        <span class="boots"><i class="boot"></i><i class="boot"></i></span>
+        <span class="tag">${data.position}</span>
+      `;
+      if(!data.isMain) el.onclick = () => choose(data.choiceId);
+      $("pitch").appendChild(el);
+      return el;
+    }
+
+    function buildScenario(){
+      const currentPos = pos(state.position);
+      const possible = shuffle(passMap[state.position]);
+      const teammateCount = Math.min(4, possible.length);
+      const teammateIds = possible.slice(0, teammateCount);
+      const targetId = teammateIds[Math.floor(Math.random()*teammateIds.length)];
+      const target = pos(targetId);
+      const clash = clashes[state.clash];
+      const mode = modes[state.mode];
+
+      const choices = [];
+
+      teammateIds.forEach((pid, index) => {
+        const p = pos(pid);
+        const details = teamDetails[pid];
+        choices.push({
+          choiceId:`T_${pid}`,
+          id:pid,
+          isTeam:true,
+          isTarget:pid===targetId,
+          position:pid,
+          num:details.num,
+          call:details.call,
+          hair:details.hair,
+          sleeve:details.sleeve,
+          boots:details.boots,
+          bootColor:"#f2f2f2",
+          cue:details.cue,
+          x:clamp(p.x + rand(-4,4), 8, 92),
+          y:clamp(p.y + rand(-4,4), 9, 91),
+          kit:clash.team.kit,
+          kit2:clash.team.kit2,
+          trim:clash.team.trim,
+          sock:clash.team.sock,
+          shirtPattern:index%3===0?"stripe":index%3===1?"halves":"diagonal"
+        });
+      });
+
+      const opponentNums = shuffle([2,3,4,5,6,7,8,9,10,11,14,15,16]);
+      const decoyCount = mode.decoys;
+      for(let i=0; i<decoyCount; i++){
+        const bias = i===0 ? target : teammateIds.length>1 ? pos(teammateIds[(i+1)%teammateIds.length]) : target;
+        const ox = clamp(bias.x + rand(-10,10), 9, 91);
+        const oy = clamp(bias.y + rand(-8,8), 9, 91);
+        const fakePos = shuffle(positions.map(p=>p.id).filter(id=>id!==state.position))[0];
+        choices.push({
+          choiceId:`O_${i}`,
+          id:`OPP${i}`,
+          isTeam:false,
+          isTarget:false,
+          position:fakePos,
+          num:opponentNums[i],
+          call:"",
+          hair:shuffle(["hair-short","hair-curly","hair-band","hair-top","hair-shaved"])[0],
+          sleeve:i%2 ? "oneSleeve" : "longSleeves",
+          boots:shuffle(["bootDark","bootWhite","bootDots","bootSplit","bootStripes"])[0],
+          bootColor:i%2 ? "#141414" : "#f2f2f2",
+          cue:"opposition diamond crest",
+          x:ox,
+          y:oy,
+          kit:clash.opp.kit,
+          kit2:clash.opp.kit2,
+          trim:clash.opp.trim,
+          sock:clash.opp.sock,
+          shirtPattern:i%3===0?"stripe":i%3===1?"halves":"diagonal"
+        });
+      }
+
+      return { currentPos, targetId, target, targetDetails:teamDetails[targetId], choices:shuffle(choices), clash };
+    }
+
+    function nextRound(){
+      const m = modes[state.mode];
+      clearInterval(state.timer);
+      state.timer = null;
+      state.locked = false;
+      $("resultBox").className = "result";
+      $("resultBox").innerHTML = "";
+
+      if(state.round >= m.rounds){
+        finishGame();
+        return;
+      }
+
+      state.round++;
+      updateHud();
+      clearPitch();
+      const scenario = buildScenario();
+      state.current = scenario;
+
+      const current = scenario.currentPos;
+      const targetChoice = scenario.choices.find(c => c.isTarget);
+      createLane({x:current.x,y:current.y}, {x:targetChoice.x,y:targetChoice.y}, true);
+      scenario.choices.filter(c => c.isTeam && !c.isTarget).slice(0,2).forEach(c => createLane({x:current.x,y:current.y}, {x:c.x,y:c.y}, false));
+
+      createPlayer({
+        isMain:true,
+        isTeam:true,
+        position:state.position,
+        num:12,
+        call:"",
+        hair:"hair-short",
+        sleeve:"longSleeves",
+        boots:"bootStripes",
+        bootColor:"#fff",
+        x:current.x,
+        y:current.y,
+        kit:scenario.clash.team.kit,
+        kit2:scenario.clash.team.kit2,
+        trim:scenario.clash.team.trim,
+        sock:scenario.clash.team.sock,
+        shirtPattern:"diagonal"
+      });
+      createBall(current);
+
+      scenario.choices.forEach(createPlayer);
+
+      const td = scenario.targetDetails;
+      $("scenarioTitle").textContent = `Round ${state.round}: ${state.position} decision`;
+      $("scenarioText").textContent =
+        `Number 12 is playing ${pos(state.position).name}. Correct pass: find teammate #${td.num} at ${scenario.targetId}. Do not trust the similar kit.`;
+      $("cueRow").innerHTML = `
+        <span class="cue">#${td.num}</span>
+        <span class="cue">${scenario.targetId}</span>
+        <span class="cue">${td.call}</span>
+        <span class="cue">${td.cue}</span>
+        <span class="cue">round crest</span>
+      `;
+
+      startTimer();
+    }
+
+    function startTimer(){
+      const m = modes[state.mode];
+      state.deadline = performance.now() + m.seconds*1000;
+      const start = performance.now();
+      $("pressureFill").style.transform = "scaleX(1)";
+      $("timeText").textContent = m.seconds.toFixed(1) + "s";
+      state.timer = setInterval(() => {
+        const now = performance.now();
+        const remaining = Math.max(0, state.deadline - now);
+        const pct = remaining / (m.seconds*1000);
+        $("pressureFill").style.transform = `scaleX(${pct})`;
+        $("timeText").textContent = (remaining/1000).toFixed(1) + "s";
+        if(remaining <= 0){
+          clearInterval(state.timer);
+          if(!state.locked) timeoutRound();
+        }
+      }, 60);
+    }
+
+    function lockChoices(){
+      document.querySelectorAll(".player.option").forEach(el => el.classList.add("disabled"));
+    }
+
+    function choose(choiceId){
+      if(state.locked) return;
+      state.locked = true;
+      clearInterval(state.timer);
+      lockChoices();
+
+      const now = performance.now();
+      const m = modes[state.mode];
+      const reaction = Math.max(0, (m.seconds*1000 - (state.deadline - now)) / 1000);
+      state.totalReaction += reaction;
+
+      const choice = state.current.choices.find(c => c.choiceId === choiceId);
+      const target = state.current.choices.find(c => c.isTarget);
+      state.attempts++;
+
+      const el = document.querySelector(`[data-choice-id="${CSS.escape(choiceId)}"]`);
+
+      if(choice.isTarget){
+        state.correct++;
+        const speedBonus = Math.max(0, Math.round((m.seconds - reaction) * 5));
+        const points = 50 + speedBonus;
+        state.score += points;
+        el.classList.add("correct");
+        showResult("good", "Correct pass", `You found teammate #${choice.num} at ${choice.position}. You used stable cues: number, position, voice, ${choice.cue}, and the round crest. +${points}`);
+      } else if(choice.isTeam){
+        state.safeWrong++;
+        state.score += 8;
+        el.classList.add("safe");
+        const targetText = `#${target.num} ${target.position}`;
+        showResult("warn", "Safe teammate, wrong decision", `That player is on your team, so it is not a turnover. But the best pass was ${targetText}. In football, the correct option is not only “same kit”; it is the right cue for the situation. +8`);
+      } else {
+        state.turnovers++;
+        state.score = Math.max(0, state.score - 10);
+        el.classList.add("wrong");
+        const targetEl = document.querySelector(`[data-choice-id="${CSS.escape(target.choiceId)}"]`);
+        if(targetEl) targetEl.classList.add("correct");
+        showResult("bad", "Turnover: opposition player", `That was opposition #${choice.num}. The similar kit tried to trick you. Reset: check voice, number, position and crest shape before the pass. -10`);
+      }
+
+      updateHud();
+      setTimeout(() => nextRound(), 1800);
+    }
+
+    function timeoutRound(){
+      state.locked = true;
+      state.attempts++;
+      state.timeouts++;
+      state.score = Math.max(0, state.score - 5);
+      lockChoices();
+      const target = state.current.choices.find(c => c.isTarget);
+      const targetEl = document.querySelector(`[data-choice-id="${CSS.escape(target.choiceId)}"]`);
+      if(targetEl) targetEl.classList.add("correct");
+      showResult("bad", "Pressure arrived", `You waited too long. In real football, the passing lane closes. Next time, confirm #${target.num}, ${target.position}, voice and body cue earlier. -5`);
+      updateHud();
+      setTimeout(() => nextRound(), 1800);
+    }
+
+    function showResult(type,title,text){
+      const box = $("resultBox");
+      box.className = `result show ${type}`;
+      box.innerHTML = `<h3>${title}</h3><p>${text}</p>`;
+    }
+
+    function finishGame(){
+      clearInterval(state.timer);
+      setScreen("endScreen");
+      const m = modes[state.mode];
+      const acc = state.attempts ? Math.round((state.correct/state.attempts)*100) : 0;
+      const avg = state.attempts ? (state.totalReaction/state.attempts).toFixed(1) : "0.0";
+      const best = Number(localStorage.getItem("n12_best_score") || 0);
+      if(state.score > best) localStorage.setItem("n12_best_score", String(state.score));
+      loadBest();
+
+      let grade = "C";
+      let summary = "Keep training the cues";
+      if(acc >= 90 && state.turnovers === 0){ grade = "A+"; summary = "Elite cue reading"; }
+      else if(acc >= 80){ grade = "A"; summary = "Great decisions"; }
+      else if(acc >= 65){ grade = "B"; summary = "Good progress"; }
+
+      $("finalGrade").textContent = grade;
+      $("finalSummary").textContent = summary;
+
+      const advice = [];
+      advice.push(`<div class="feedbackItem"><b>Score: ${state.score}</b><span>${state.correct} correct target passes from ${state.attempts} attempts. Average decision time: ${avg}s.</span></div>`);
+      advice.push(`<div class="feedbackItem"><b>Best habit to keep</b><span>Start with the player number, then confirm position, voice call, boots/sleeves and crest shape. Kit colour should be the last clue, not the first.</span></div>`);
+      if(state.turnovers > 0) advice.push(`<div class="feedbackItem"><b>Turnover warning</b><span>You passed to the opposition ${state.turnovers} time(s). This is the exact match-day problem: similar kits can make a wrong player look safe.</span></div>`);
+      if(state.safeWrong > 0) advice.push(`<div class="feedbackItem"><b>Decision quality</b><span>You found a teammate ${state.safeWrong} time(s), but not the best target. A colour-clear player still needs to choose the right football option.</span></div>`);
+      if(state.timeouts > 0) advice.push(`<div class="feedbackItem"><b>Speed under pressure</b><span>You ran out of time ${state.timeouts} time(s). Train a faster cue order: number → position → voice → body cue.</span></div>`);
+      advice.push(`<div class="feedbackItem"><b>Coach mode lesson</b><span>This game teaches the same principle every round: do not expose the player; expose the problem. Make the picture clearer, then judge the football.</span></div>`);
+      $("feedbackList").innerHTML = advice.join("");
+    }
+
+    $("startBtn").onclick = startGame;
+    $("newRoundBtn").onclick = () => {
+      if(state.locked) return;
+      state.score = Math.max(0, state.score - 3);
+      state.timeouts++;
+      nextRound();
+    };
+    $("quitBtn").onclick = () => { clearInterval(state.timer); finishGame(); };
+    $("playAgainBtn").onclick = startGame;
+    $("changeSetupBtn").onclick = () => { clearInterval(state.timer); setScreen("startScreen"); };
+
+    renderSetup();
+    loadBest();
+  </script>
+</body>
+</html>
