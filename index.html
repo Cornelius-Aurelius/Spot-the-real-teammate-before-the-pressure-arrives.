@@ -274,6 +274,230 @@
       .pitch{min-height:520px}
       .voice{display:none}
     }
+  
+    /* MOBILE-FIRST UPGRADE */
+    @media (max-width:760px){
+      html,body{
+        width:100%;
+        overflow-x:hidden;
+        -webkit-text-size-adjust:100%;
+      }
+      .app{
+        padding:6px;
+        min-height:100svh;
+      }
+      .shell{
+        gap:7px;
+      }
+      header{
+        position:relative;
+        padding:9px 10px;
+        border-radius:16px;
+        gap:6px;
+      }
+      h1{
+        font-size:clamp(1.12rem,6vw,1.55rem);
+        line-height:1;
+      }
+      .subtitle{
+        font-size:.78rem;
+        line-height:1.2;
+      }
+      .pill{
+        padding:6px 9px;
+        font-size:.78rem;
+      }
+
+      .intro h2{
+        font-size:clamp(1.7rem,9vw,2.35rem);
+      }
+      .intro p{
+        font-size:.98rem;
+      }
+
+      .btn,.primary,.secondary{
+        min-height:48px;
+      }
+
+      .stats{
+        grid-template-columns:repeat(5, minmax(72px, 1fr));
+        overflow-x:auto;
+        padding-bottom:2px;
+        -webkit-overflow-scrolling:touch;
+        scrollbar-width:none;
+      }
+      .stats::-webkit-scrollbar{display:none}
+      .stat{
+        min-width:72px;
+        padding:7px;
+      }
+      .stat b{
+        font-size:.92rem;
+      }
+      .stat span{
+        font-size:.66rem;
+      }
+
+      .side{
+        gap:7px;
+      }
+      .instruction{
+        padding:10px;
+        border-radius:18px;
+      }
+      .instruction .kicker{
+        font-size:.72rem;
+      }
+      .instruction .target{
+        font-size:clamp(2.25rem,17vw,3.8rem);
+        margin:2px 0;
+      }
+      .instruction .clue{
+        font-size:.95rem;
+      }
+      .cue{
+        padding:7px;
+        font-size:.82rem;
+      }
+      .simplePanel{
+        padding:9px;
+      }
+      .simplePanel h3{
+        font-size:.95rem;
+      }
+      .simplePanel p{
+        font-size:.84rem;
+      }
+
+      .pitch{
+        width:min(96vw,430px);
+        min-height:0;
+        height:min(69svh, calc(96vw * 1.555));
+        max-height:640px;
+        aspect-ratio:9/14;
+        margin:0 auto;
+      }
+
+      .player{
+        width:clamp(46px, 13.5vw, 58px);
+        min-height:74px;
+      }
+      .player.main{
+        width:clamp(52px, 15vw, 64px);
+      }
+      .head{
+        width:25px;
+        height:22px;
+      }
+      .body{
+        width:37px;
+        height:41px;
+        border-width:2px;
+      }
+      .main .body{
+        width:43px;
+        height:47px;
+      }
+      .body:before,.body:after{
+        width:8px;
+        height:23px;
+        top:6px;
+        border-width:2px;
+      }
+      .body:before{left:-9px}
+      .body:after{right:-9px}
+      .long .body:before,.long .body:after,
+      .one .body:after{
+        height:31px;
+      }
+      .num{
+        font-size:.96rem;
+      }
+      .main .num{
+        font-size:1.08rem;
+      }
+      .leg{
+        width:7px;
+        height:15px;
+      }
+      .boot{
+        width:13px;
+        height:7px;
+      }
+      .tag{
+        font-size:.58rem;
+        padding:2px 5px;
+      }
+      .voice{
+        top:-21px;
+        padding:3px 6px;
+        font-size:.56rem;
+      }
+      .ball{
+        width:15px;
+      }
+
+      .result{
+        padding:10px;
+        border-radius:16px;
+      }
+      .result h3{
+        font-size:.98rem;
+      }
+      .result p{
+        font-size:.86rem;
+      }
+    }
+
+    @media (max-width:420px){
+      .subtitle{display:none}
+      header{
+        flex-direction:row;
+        align-items:center;
+      }
+      .positions{
+        grid-template-columns:repeat(2,1fr);
+      }
+      .pitch{
+        width:96vw;
+        height:min(67svh, calc(96vw * 1.555));
+      }
+      .miniCue{
+        grid-template-columns:1fr 1fr;
+      }
+      .simplePanel:nth-of-type(3){
+        display:none;
+      }
+      .player{
+        width:clamp(42px, 12.5vw, 52px);
+        min-height:68px;
+      }
+      .player.main{
+        width:clamp(48px, 14vw, 58px);
+      }
+      .voice{
+        display:none;
+      }
+      .tag{
+        font-size:.55rem;
+      }
+    }
+
+    @media (max-width:340px){
+      .miniCue{
+        grid-template-columns:1fr;
+      }
+      .stats{
+        grid-template-columns:repeat(5, 68px);
+      }
+      .stat{
+        min-width:68px;
+      }
+      .pitch{
+        height:64svh;
+      }
+    }
+
   </style>
 </head>
 <body>
